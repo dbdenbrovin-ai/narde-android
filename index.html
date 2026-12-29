@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#2b1a0f" />
+    <meta
+      name="description"
+      content="Длинные нарды на кожаной доске в стиле BMW: жребий большим кубиком, стаканы для броска костей, игра с компьютером или вдвоём."
+    />
+    <title>Длинные нарды — кожаная доска</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="./public/icon.svg" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div id="symbols" aria-hidden="true"></div>
+
+    <div class="app">
+      <header class="hud" id="hud">
+        <div class="hud__brand">
+          <svg class="hud__logo" viewBox="0 0 100 100" aria-hidden="true"><use href="#bmw-classic" /></svg>
+          <div class="hud__titles">
+            <span class="hud__title">Длинные нарды</span>
+            <span class="hud__subtitle">кожаная доска · <b>BMW</b></span>
+          </div>
+        </div>
+
+        <div class="hud__mode" role="group" aria-label="Режим игры">
+          <button type="button" class="seg is-active" id="modeAi" aria-pressed="true">С компьютером</button>
+          <button type="button" class="seg" id="modeHotseat" aria-pressed="false">Вдвоём</button>
+        </div>
+
+        <div class="hud__actions">
+          <button type="button" class="btn" id="btnSound" aria-pressed="true" title="Включить или выключить звук">
+            <span class="btn__ico" id="soundIco">♪</span><span class="btn__label" id="soundLabel">Звук вкл</span>
+          </button>
+          <button type="button" class="btn" id="btnRules" title="Правила игры">
+            <span class="btn__ico">?</span><span class="btn__label">Правила</span>
+          </button>
+          <button type="button" class="btn btn--accent" id="btnNew" title="Начать новую партию">
+            <span class="btn__ico">⟳</span><span class="btn__label">Новая игра</span>
+          </button>
+        </div>
+      </header>
+
+      <main id="viewport">
+        <div id="stageWrap">
+          <div id="stage" class="stage" aria-label="Игровое поле для длинных нард">
+            <div id="board" class="board">
+              <div id="boardArt" class="board__art"></div>
+              <div id="cubbyLayer" class="board__cubbies"></div>
+              <div id="hitzones" class="layer layer--hitzones"></div>
+              <div id="checkers" class="layer layer--checkers" aria-hidden="true"></div>
+              <div id="offCheckers" class="layer layer--checkers" aria-hidden="true"></div>
+              <div id="markers" class="layer layer--markers" aria-hidden="true"></div>
+              <button type="button" id="offZone" class="off-zone" hidden aria-label="Вывести шашку"></button>
+              <div id="diceLayer" class="layer layer--dice" aria-hidden="true"></div>
+              <button type="button" id="bigDie" class="die-big" aria-label="Большой кубик — разыграть жребий">
+                <span class="die-big__num" id="bigDieNum">3</span>
+              </button>
+              <button type="button" id="cupSteel" class="cup cup--steel" aria-label="Стакан стальных"></button>
+              <button type="button" id="cupOrange" class="cup cup--orange" aria-label="Стакан оранжевых"></button>
+              <div id="flyingLayer" class="layer layer--flying" aria-hidden="true"></div>
+            </div>
+
+            <!-- Статусная панель в левом лотке (позиционируется в координатах сцены) -->
+            <section class="tray-status" id="trayStatus" aria-live="polite">
+              <div class="tray-status__kicker" id="turnLabel">ЖРЕБИЙ</div>
+              <div class="tray-status__player" id="turnName">Оранжевые</div>
+              <div class="tray-status__dice" id="miniDice"></div>
+              <div class="tray-status__hint" id="hint">Нажмите на большой кубик</div>
+            </section>
+
+            <div class="tray-script" aria-hidden="true">
+              <span class="tray-script__line"></span>
+              <span class="tray-script__word">Backgammon</span>
+              <span class="tray-script__line"></span>
+            </div>
+
+            <div class="tray-off" aria-hidden="true">
+              <span class="tray-off__label">Выведено</span>
+              <span class="tray-off__count" id="offOrangeCount">0 / 15</span>
+            </div>
+
+            <div class="steel-off" aria-hidden="true">
+              <span class="steel-off__label">Стальные</span>
+              <span class="steel-off__count" id="offSteelCount">0 / 15</span>
+            </div>
+
+            <div class="tray-checkers" id="trayCheckers" aria-hidden="true"></div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- Модальные окна вне масштабируемой сцены, чтобы текст оставался читаемым -->
+    <div class="modal" id="rulesModal" hidden role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
+      <div class="modal__card">
+        <div class="modal__head">
+          <svg class="modal__logo" viewBox="0 0 100 100" aria-hidden="true"><use href="#bmw-classic" /></svg>
+          <h2 id="rulesTitle">Правила длинных нард</h2>
+        </div>
+        <div class="modal__body">
+          <ol class="rules">
+            <li><b>Цель.</b> Вывести все 15 шашек за борт раньше соперника. Шашки идут против часовой стрелки через все 24 пункта.</li>
+            <li><b>Жребий.</b> Игроки по очереди бросают один большой кубик. У кого выпало больше — тот ходит первым; при равенстве жребий разыгрывается заново.</li>
+            <li><b>Бросок.</b> Перед каждым броском активный игрок трясёт свой стакан (справа на лотке), затем кости вылетают на доску. Дубль играется четыре раза.</li>
+            <li><b>Голова.</b> За ход с головы можно снять только одну шашку. Исключение — первый бросок игрока в партии: дубль 3-3, 4-4 или 6-6 позволяет снять две шашки.</li>
+            <li><b>Движение.</b> Шашка идёт вперёд по свободным пунктам. Пункт, занятый хотя бы одной шашкой соперника, полностью закрыт — бить и ставить на него нельзя. На своих шашках можно строить башни.</li>
+            <li><b>Полный ход.</b> Нужно использовать обе кости (дубль — все четыре хода). Если это невозможно — играется одна кость, обязательно старшая. Если нельзя сыграть и её — ход пропускается.</li>
+            <li><b>Дом и выброс.</b> Когда все 15 шашек в доме (последние 6 пунктов), их можно выводить: кость равна номеру пункта или больше него, если на старших пунктах дома шашек нет. Выброс по возможности обязателен.</li>
+            <li><b>Запрет блока.</b> Нельзя построить шесть занятых пунктов подряд, если ни одна шашка соперника ещё не прошла этот забор.</li>
+            <li><b>Марс.</b> Если проигравший не успел вывести ни одной шашки, он проигрывает «марс» — партия считается двойной.</li>
+          </ol>
+        </div>
+        <div class="modal__foot">
+          <button type="button" class="btn btn--accent btn--big" id="btnRulesClose">Понятно, играем</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal" id="winModal" hidden role="dialog" aria-modal="true" aria-labelledby="winTitle">
+      <div class="modal__card modal__card--win">
+        <svg class="win__logo" viewBox="0 0 100 100" aria-hidden="true"><use href="#bmw-classic" /></svg>
+        <div class="win__kicker" id="winKicker">Партия завершена</div>
+        <h2 class="win__title" id="winTitle">Победа!</h2>
+        <p class="win__text" id="winText"></p>
+        <div class="win__score" id="winScore"></div>
+        <div class="modal__foot">
+          <button type="button" class="btn btn--accent btn--big" id="btnAgain">Ещё партия</button>
+          <button type="button" class="btn btn--big" id="btnWinClose">Посмотреть доску</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <div class="rotate-hint" id="rotateHint">
+      <span>Поверните устройство горизонтально — доска раскроется во всю ширину</span>
+      <button type="button" id="btnRotateClose" aria-label="Скрыть подсказку">×</button>
+    </div>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

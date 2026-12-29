@@ -1,0 +1,26 @@
+{
+  "name": "Длинные нарды — кожаная доска",
+  "short_name": "Нарды",
+  "description": "Длинные нарды на кожаной доске в стиле BMW: жребий большим кубиком, стаканы для костей, игра с компьютером или вдвоём.",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#1b0f08",
+  "theme_color": "#2b1a0f",
+  "icons": [
+    {
+      "src": "./public/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./public/icon-maskable.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
