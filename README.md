@@ -84,6 +84,12 @@ src/
 tests/
   engine.test.mjs  правила движка
   ai.test.mjs      выбор хода ИИ и симуляции
+app/                  нативная оболочка Android (WebView вокруг PWA, Java)
+  src/main/java/com/example/narde/MainActivity.java
+  src/main/res/…      иконка, тема, строки
+  build.gradle.kts    модуль приложения (minSdk 24, targetSdk 34)
+build.gradle.kts, settings.gradle.kts, gradle.properties   проект Gradle
+.github/workflows/android-build.yml   CI: сборка APK и публикация релиза
 ```
 
 ### Как это устроено
@@ -120,12 +126,23 @@ tests/
 
 ## PWA и Android
 
-- Манифест и service worker делают игру устанавливаемой: в Chrome/Edge появится «Установить приложение»,
+- Манифест и service worker делают веб-версию устанавливаемой: в Chrome/Edge появится «Установить приложение»,
   после первого визита игра открывается без сети.
-- Обёртка под Android (Capacitor или WebView-проект) в этот репозиторий не входит: в окружении, где
-  собирался проект, не было доступа к npm-реестру, Android SDK, Java и `git`.
-  Готовая PWA уже пригодна для упаковки: `npx cap add android` поверх папки с `index.html`/`src/`, либо
-  загрузка на HTTPS-хостинг и установка из браузера.
+- **Android-приложение** — тонкая нативная оболочка `MainActivity.java` на WebView: приложение ничего не
+  рисует само, а открывает эту же PWA из `assets/web` через `WebViewAssetLoader` по локальному адресу
+  `https://appassets.androidplatform.net/assets/web/index.html`. Поэтому работают ES-модули, `localStorage`,
+  Web Audio и анимации, а интернет не нужен (разрешение `INTERNET` даже не запрашивается).
+  Интерфейс полноэкранный, ландшафтный (`sensorLandscape`), с включённым экраном; поворот устройства не
+  перезапускает активность (`configChanges`), а `ResizeObserver` в игре пересчитывает масштаб сцены.
+- **Сборка.** GitHub Actions (`.github/workflows/android-build.yml`) на каждый пуш в `main` копирует
+  веб-файлы (`index.html`, `styles.css`, `manifest.webmanifest`, `sw.js`, `src/`, `public/`) в
+  `app/src/main/assets/web`, собирает `gradle assembleDebug` на JDK 17 + Gradle 8.7 и публикует релиз
+  `Narde APK v2.0.<номер запуска>` с файлом `app-debug.apk`. APK также лежит в артефактах запуска.
+- **Установка.** Скачайте `app-debug.apk` со страницы
+  [Releases](https://github.com/dbdenbrovin-ai/narde-android/releases) и разрешите установку из неизвестных
+  источников. Это отладочная сборка без подписи релизным ключом — для Google Play её нужно подписать.
+- **Локальная сборка** (по желанию): Android Studio или `gradle assembleDebug` из корня проекта; перед
+  сборкой вне CI скопируйте веб-файлы в `app/src/main/assets/web/` (папка в `.gitignore`).
 
 ## Репозиторий
 

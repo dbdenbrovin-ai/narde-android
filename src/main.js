@@ -261,8 +261,15 @@ function init() {
   fitStage();
   newGame();
 
-  // Service worker для офлайн-режима (только по http/https).
-  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  // Service worker для офлайн-режима (только по http/https и не в Android-оболочке,
+  // где игра и так лежит в assets и работает без сети).
+  let nativeShell = false;
+  try {
+    nativeShell = Boolean(window.NardeAndroid && window.NardeAndroid.isNativeApp && window.NardeAndroid.isNativeApp());
+  } catch {
+    nativeShell = false;
+  }
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !nativeShell) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     });

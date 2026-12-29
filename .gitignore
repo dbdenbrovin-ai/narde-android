@@ -2,3 +2,10 @@ node_modules/
 *.log
 .DS_Store
 Thumbs.db
+
+# Android / Gradle: веб-часть копируется в assets на шаге CI перед сборкой APK
+.gradle/
+local.properties
+app/build/
+build/
+app/src/main/assets/web/
