@@ -3,144 +3,265 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#2b1a0f" />
+    <meta name="theme-color" content="#120c08" />
     <meta
       name="description"
-      content="Длинные нарды на кожаной доске в стиле BMW: жребий большим кубиком, стаканы для броска костей, игра с компьютером или вдвоём."
+      content="Длинные нарды в фотореалистичной 3D-сцене: кожаная доска BMW, свет из окна, физика костей и шашек, игра с компьютером или вдвоём."
     />
-    <title>Длинные нарды — кожаная доска</title>
+    <title>Нарды 3D — кожаная доска</title>
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" type="image/svg+xml" href="./public/icon.svg" />
+    <link rel="preload" href="./public/fonts/cormorant-700-normal-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="./public/fonts/manrope-500-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
-    <div id="symbols" aria-hidden="true"></div>
+    <div id="appShell" class="app-shell" data-screen="loading">
+      <canvas id="scene" aria-label="3D-сцена для игры в длинные нарды"></canvas>
+      <div class="fx-vignette" aria-hidden="true"></div>
+      <div class="fx-grain" aria-hidden="true"></div>
 
-    <div class="app">
-      <header class="hud" id="hud">
-        <div class="hud__brand">
-          <svg class="hud__logo" viewBox="0 0 100 100" aria-hidden="true"><use href="#bmw-classic" /></svg>
-          <div class="hud__titles">
-            <span class="hud__title">Длинные нарды</span>
-            <span class="hud__subtitle">кожаная доска · <b>BMW</b></span>
+      <!-- Загрузка -->
+      <section id="loading" class="loading" aria-live="polite">
+        <div class="loading__emblem">
+          <img src="./public/textures/emblem_roundel.png" alt="" />
+        </div>
+        <div class="loading__title">НАРДЫ</div>
+        <div class="loading__sub">3D COLLECTION</div>
+        <div class="loading__bar"><i id="loadingBar"></i></div>
+        <div class="loading__status" id="loadingStatus">Готовим сцену…</div>
+      </section>
+
+      <!-- Главное меню -->
+      <section id="menu" class="menu" hidden aria-label="Главное меню">
+        <div class="menu__shade" aria-hidden="true"></div>
+        <div class="menu__content">
+          <div class="menu__eyebrow"><span></span>КОЛЛЕКЦИОННОЕ ИЗДАНИЕ · 3D</div>
+          <h1 class="menu__title">НАРДЫ</h1>
+          <div class="menu__subtitle">LONG BACKGAMMON <i></i> COGNAC LEATHER</div>
+          <p class="menu__lead">
+            Кожаная доска, тёплый свет из окна и настоящие кости. Классические длинные нарды
+            в фотореалистичной 3D-сцене.
+          </p>
+          <nav class="menu__nav" aria-label="Главное меню">
+            <button type="button" class="mbtn mbtn--primary" id="menuPlay">
+              <span class="mbtn__ico">▶</span>
+              <span class="mbtn__text"><b>Играть</b><small>против компьютера</small></span>
+              <span class="mbtn__arrow">→</span>
+            </button>
+            <button type="button" class="mbtn" id="menuHotseat">
+              <span class="mbtn__ico">♟</span>
+              <span class="mbtn__text"><b>Играть вдвоём</b><small>на одном устройстве</small></span>
+              <span class="mbtn__arrow">→</span>
+            </button>
+            <button type="button" class="mbtn" id="menuSettings">
+              <span class="mbtn__ico">⚙</span>
+              <span class="mbtn__text"><b>Настройки</b><small>звук, атмосфера и графика</small></span>
+              <span class="mbtn__arrow">→</span>
+            </button>
+            <button type="button" class="mbtn mbtn--ghost" id="menuExit">
+              <span class="mbtn__ico">⏻</span>
+              <span class="mbtn__text"><b>Выйти</b><small>завершить игру</small></span>
+              <span class="mbtn__arrow">→</span>
+            </button>
+          </nav>
+          <div class="menu__footer">v3.0 · 3D Edition <span>·</span> работает офлайн</div>
+        </div>
+        <div class="menu__hint" aria-hidden="true">Свет из окна · кожа · орех · сталь</div>
+      </section>
+
+      <!-- Игровой HUD -->
+      <div id="hud" class="hud" hidden>
+        <header class="hud__top">
+          <div class="hud__left">
+            <button type="button" class="brandchip" id="hudMenu" title="Меню партии">
+              <img src="./public/textures/emblem_roundel.png" alt="" />
+              <span class="brandchip__text"><b>НАРДЫ</b><small>3D · <span id="hudModeLabel">с компьютером</span></small></span>
+            </button>
+          </div>
+
+          <div class="turnpill" id="turnPill" aria-live="polite">
+            <div class="turnpill__main">
+              <span class="turnpill__kicker" id="turnKicker">ЖРЕБИЙ</span>
+              <span class="turnpill__name" id="turnName">Разыграйте жребий</span>
+            </div>
+            <div class="turnpill__mini" id="miniDice"></div>
+          </div>
+
+          <div class="hud__right">
+            <button type="button" class="iconbtn" id="btnSound" aria-pressed="true" title="Включить или выключить звук">
+              <span class="iconbtn__ico" id="soundIco">♪</span><small id="soundLabel">Звук</small>
+            </button>
+            <button type="button" class="iconbtn" id="btnRules" title="Правила игры">
+              <span class="iconbtn__ico">?</span><small>Правила</small>
+            </button>
+            <button type="button" class="iconbtn iconbtn--accent" id="btnNew" title="Начать новую партию">
+              <span class="iconbtn__ico">⟳</span><small>Новая</small>
+            </button>
+          </div>
+        </header>
+
+        <div class="hud__hint" id="hintBar"><span id="hint">…</span></div>
+
+        <div class="hud__scores" aria-label="Выведенные шашки">
+          <div class="score-chip score-chip--orange">
+            <i></i><span>Оранжевые</span><b id="offOrangeCount">0 / 15</b>
+          </div>
+          <div class="score-chip score-chip--steel">
+            <i></i><span>Стальные</span><b id="offSteelCount">0 / 15</b>
           </div>
         </div>
 
-        <div class="hud__mode" role="group" aria-label="Режим игры">
-          <button type="button" class="seg is-active" id="modeAi" aria-pressed="true">С компьютером</button>
-          <button type="button" class="seg" id="modeHotseat" aria-pressed="false">Вдвоём</button>
+        <div class="hud__skip" id="introSkip" hidden>
+          <button type="button" class="ghostbtn" id="btnSkipIntro">Пропустить интро</button>
         </div>
+      </div>
 
-        <div class="hud__actions">
-          <button type="button" class="btn" id="btnSound" aria-pressed="true" title="Включить или выключить звук">
-            <span class="btn__ico" id="soundIco">♪</span><span class="btn__label" id="soundLabel">Звук вкл</span>
-          </button>
-          <button type="button" class="btn" id="btnRules" title="Правила игры">
-            <span class="btn__ico">?</span><span class="btn__label">Правила</span>
-          </button>
-          <button type="button" class="btn btn--accent" id="btnNew" title="Начать новую партию">
-            <span class="btn__ico">⟳</span><span class="btn__label">Новая игра</span>
-          </button>
-        </div>
-      </header>
+      <!-- Заглавная плашка интро -->
+      <div id="introTitle" class="intro-title" hidden aria-hidden="true">
+        <div class="intro-title__kicker">NARDE · 3D COLLECTION</div>
+        <div class="intro-title__line"></div>
+        <div class="intro-title__text">Длинные нарды</div>
+      </div>
 
-      <main id="viewport">
-        <div id="stageWrap">
-          <div id="stage" class="stage" aria-label="Игровое поле для длинных нард">
-            <div id="board" class="board">
-              <div id="boardArt" class="board__art"></div>
-              <div id="cubbyLayer" class="board__cubbies"></div>
-              <div id="hitzones" class="layer layer--hitzones"></div>
-              <div id="checkers" class="layer layer--checkers" aria-hidden="true"></div>
-              <div id="offCheckers" class="layer layer--checkers" aria-hidden="true"></div>
-              <div id="markers" class="layer layer--markers" aria-hidden="true"></div>
-              <button type="button" id="offZone" class="off-zone" hidden aria-label="Вывести шашку"></button>
-              <div id="diceLayer" class="layer layer--dice" aria-hidden="true"></div>
-              <button type="button" id="bigDie" class="die-big" aria-label="Большой кубик — разыграть жребий">
-                <span class="die-big__num" id="bigDieNum">3</span>
-              </button>
-              <button type="button" id="cupSteel" class="cup cup--steel" aria-label="Стакан стальных"></button>
-              <button type="button" id="cupOrange" class="cup cup--orange" aria-label="Стакан оранжевых"></button>
-              <div id="flyingLayer" class="layer layer--flying" aria-hidden="true"></div>
-            </div>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-            <!-- Статусная панель в левом лотке (позиционируется в координатах сцены) -->
-            <section class="tray-status" id="trayStatus" aria-live="polite">
-              <div class="tray-status__kicker" id="turnLabel">ЖРЕБИЙ</div>
-              <div class="tray-status__player" id="turnName">Оранжевые</div>
-              <div class="tray-status__dice" id="miniDice"></div>
-              <div class="tray-status__hint" id="hint">Нажмите на большой кубик</div>
-            </section>
+      <div class="rotate-hint" id="rotateHint">
+        <span>Поверните устройство горизонтально — доска раскроется во всю ширину</span>
+        <button type="button" id="btnRotateClose" aria-label="Скрыть подсказку">×</button>
+      </div>
 
-            <div class="tray-script" aria-hidden="true">
-              <span class="tray-script__line"></span>
-              <span class="tray-script__word">Backgammon</span>
-              <span class="tray-script__line"></span>
-            </div>
-
-            <div class="tray-off" aria-hidden="true">
-              <span class="tray-off__label">Выведено</span>
-              <span class="tray-off__count" id="offOrangeCount">0 / 15</span>
-            </div>
-
-            <div class="steel-off" aria-hidden="true">
-              <span class="steel-off__label">Стальные</span>
-              <span class="steel-off__count" id="offSteelCount">0 / 15</span>
-            </div>
-
-            <div class="tray-checkers" id="trayCheckers" aria-hidden="true"></div>
-          </div>
-        </div>
-      </main>
+      <div id="fatal" class="fatal" hidden role="alert">
+        <img src="./public/textures/emblem_roundel.png" alt="" />
+        <h2>3D-сцена не запустилась</h2>
+        <p id="fatalText">Похоже, WebGL недоступен на этом устройстве. Можно открыть классическую 2D-версию игры.</p>
+        <a class="btn-gold" href="./legacy.html">Открыть 2D-версию</a>
+      </div>
     </div>
 
-    <!-- Модальные окна вне масштабируемой сцены, чтобы текст оставался читаемым -->
+    <!-- Настройки -->
+    <div class="modal" id="settingsModal" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="modal__card modal__card--narrow">
+        <div class="modal__head">
+          <span class="modal__kicker">НАСТРОЙКИ</span>
+          <h2 id="settingsTitle">Звук и графика</h2>
+        </div>
+        <div class="modal__body settings">
+          <label class="setting-row">
+            <span><b>Звук игры</b><small>Стук костей, шашки, фанфары</small></span>
+            <input type="checkbox" class="switch" id="setSound" checked />
+          </label>
+          <label class="setting-row">
+            <span><b>Атмосфера комнаты</b><small>Тихий гул камина и тёплый эмбиент</small></span>
+            <input type="checkbox" class="switch" id="setAmbient" checked />
+          </label>
+          <label class="setting-row">
+            <span><b>Кинематографичное интро</b><small>Доска открывается, шашки рассыпаются</small></span>
+            <input type="checkbox" class="switch" id="setIntro" checked />
+          </label>
+          <div class="setting-row setting-row--stack">
+            <span><b>Качество графики</b><small>Разрешение, тени, свечение и частицы</small></span>
+            <div class="segmented" role="group" aria-label="Качество графики">
+              <button type="button" class="seg" id="qualityHigh" data-q="high">Высокое</button>
+              <button type="button" class="seg" id="qualityMedium" data-q="medium">Среднее</button>
+            </div>
+          </div>
+          <p class="settings__note" id="qualityNote">Высокое качество: полноэкранное свечение, мягкие тени, пыль в лучах света.</p>
+        </div>
+        <div class="modal__foot">
+          <button type="button" class="btn-gold btn--big" id="btnSettingsClose">Готово</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Правила -->
     <div class="modal" id="rulesModal" hidden role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
       <div class="modal__card">
         <div class="modal__head">
-          <svg class="modal__logo" viewBox="0 0 100 100" aria-hidden="true"><use href="#bmw-classic" /></svg>
-          <h2 id="rulesTitle">Правила длинных нард</h2>
+          <img class="modal__logo" src="./public/textures/emblem_roundel.png" alt="" />
+          <div>
+            <span class="modal__kicker">ДЛИННЫЕ НАРДЫ</span>
+            <h2 id="rulesTitle">Правила игры</h2>
+          </div>
         </div>
         <div class="modal__body">
           <ol class="rules">
             <li><b>Цель.</b> Вывести все 15 шашек за борт раньше соперника. Шашки идут против часовой стрелки через все 24 пункта.</li>
             <li><b>Жребий.</b> Игроки по очереди бросают один большой кубик. У кого выпало больше — тот ходит первым; при равенстве жребий разыгрывается заново.</li>
-            <li><b>Бросок.</b> Перед каждым броском активный игрок трясёт свой стакан (справа на лотке), затем кости вылетают на доску. Дубль играется четыре раза.</li>
+            <li><b>Бросок.</b> Перед каждым броском активный игрок берёт свой стакан справа на столе: стакан трясётся, и кости вылетают на доску. Дубль играется четыре раза.</li>
             <li><b>Голова.</b> За ход с головы можно снять только одну шашку. Исключение — первый бросок игрока в партии: дубль 3-3, 4-4 или 6-6 позволяет снять две шашки.</li>
             <li><b>Движение.</b> Шашка идёт вперёд по свободным пунктам. Пункт, занятый хотя бы одной шашкой соперника, полностью закрыт — бить и ставить на него нельзя. На своих шашках можно строить башни.</li>
             <li><b>Полный ход.</b> Нужно использовать обе кости (дубль — все четыре хода). Если это невозможно — играется одна кость, обязательно старшая. Если нельзя сыграть и её — ход пропускается.</li>
-            <li><b>Дом и выброс.</b> Когда все 15 шашек в доме (последние 6 пунктов), их можно выводить: кость равна номеру пункта или больше него, если на старших пунктах дома шашек нет. Выброс по возможности обязателен.</li>
+            <li><b>Дом и выброс.</b> Когда все 15 шашек в доме (последние 6 пунктов), их можно выводить на кожаный лоток: кость равна номеру пункта или больше него, если на старших пунктах дома шашек нет. Выброс по возможности обязателен.</li>
             <li><b>Запрет блока.</b> Нельзя построить шесть занятых пунктов подряд, если ни одна шашка соперника ещё не прошла этот забор.</li>
             <li><b>Марс.</b> Если проигравший не успел вывести ни одной шашки, он проигрывает «марс» — партия считается двойной.</li>
           </ol>
         </div>
         <div class="modal__foot">
-          <button type="button" class="btn btn--accent btn--big" id="btnRulesClose">Понятно, играем</button>
+          <button type="button" class="btn-gold btn--big" id="btnRulesClose">Понятно, играем</button>
         </div>
       </div>
     </div>
 
+    <!-- Пауза -->
+    <div class="modal" id="pauseModal" hidden role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+      <div class="modal__card modal__card--narrow">
+        <div class="modal__head">
+          <span class="modal__kicker">ПАРТИЯ НА ПАУЗЕ</span>
+          <h2 id="pauseTitle">Передохнуть?</h2>
+        </div>
+        <div class="modal__body pause">
+          <button type="button" class="listbtn" id="pauseResume"><b>Продолжить игру</b><span>→</span></button>
+          <button type="button" class="listbtn" id="pauseNew"><b>Начать новую партию</b><span>→</span></button>
+          <button type="button" class="listbtn" id="pauseRules"><b>Правила игры</b><span>→</span></button>
+          <button type="button" class="listbtn" id="pauseSettings"><b>Настройки</b><span>→</span></button>
+          <button type="button" class="listbtn listbtn--ghost" id="pauseMenu"><b>В главное меню</b><span>→</span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Победа -->
     <div class="modal" id="winModal" hidden role="dialog" aria-modal="true" aria-labelledby="winTitle">
       <div class="modal__card modal__card--win">
-        <svg class="win__logo" viewBox="0 0 100 100" aria-hidden="true"><use href="#bmw-classic" /></svg>
+        <img class="win__logo" src="./public/textures/emblem_roundel.png" alt="" />
         <div class="win__kicker" id="winKicker">Партия завершена</div>
         <h2 class="win__title" id="winTitle">Победа!</h2>
         <p class="win__text" id="winText"></p>
         <div class="win__score" id="winScore"></div>
         <div class="modal__foot">
-          <button type="button" class="btn btn--accent btn--big" id="btnAgain">Ещё партия</button>
-          <button type="button" class="btn btn--big" id="btnWinClose">Посмотреть доску</button>
+          <button type="button" class="btn-gold btn--big" id="btnAgain">Ещё партия</button>
+          <button type="button" class="btn-outline btn--big" id="btnWinClose">Посмотреть доску</button>
+          <button type="button" class="btn-outline btn--big" id="btnWinMenu">В главное меню</button>
         </div>
       </div>
     </div>
 
-    <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-    <div class="rotate-hint" id="rotateHint">
-      <span>Поверните устройство горизонтально — доска раскроется во всю ширину</span>
-      <button type="button" id="btnRotateClose" aria-label="Скрыть подсказку">×</button>
+    <!-- Выход -->
+    <div class="modal" id="exitModal" hidden role="dialog" aria-modal="true" aria-labelledby="exitTitle">
+      <div class="modal__card modal__card--narrow">
+        <div class="modal__head">
+          <span class="modal__kicker">ВЫХОД</span>
+          <h2 id="exitTitle">Завершить игру?</h2>
+        </div>
+        <div class="modal__body">
+          <p class="modal__text" id="exitText">На веб-странице вкладку закроет браузер, а в приложении для Android игра закроется полностью. Прогресс партии не сохраняется.</p>
+        </div>
+        <div class="modal__foot">
+          <button type="button" class="btn-gold btn--big" id="btnExitConfirm">Выйти</button>
+          <button type="button" class="btn-outline btn--big" id="btnExitCancel">Остаться</button>
+        </div>
+      </div>
     </div>
 
-    <script type="module" src="./src/main.js"></script>
+    <!-- Прощание (веб-версия, когда браузер не даёт закрыть вкладку) -->
+    <div id="goodbye" class="goodbye" hidden>
+      <img src="./public/textures/emblem_roundel.png" alt="" />
+      <div class="goodbye__kicker">NARDE · 3D COLLECTION</div>
+      <h2>Спасибо за игру!</h2>
+      <p>Партия окончена. Доска ждёт следующей встречи.</p>
+      <button type="button" class="btn-gold btn--big" id="btnGoodbyeBack">Вернуться в меню</button>
+    </div>
+
+    <script type="module" src="./src/game3d/main.js"></script>
   </body>
 </html>

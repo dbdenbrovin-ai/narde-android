@@ -1,0 +1,147 @@
+﻿<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#2b1a0f" />
+    <meta
+      name="description"
+      content="Р”Р»РёРЅРЅС‹Рµ РЅР°СЂРґС‹ РЅР° РєРѕР¶Р°РЅРѕР№ РґРѕСЃРєРµ РІ СЃС‚РёР»Рµ BMW: Р¶СЂРµР±РёР№ Р±РѕР»СЊС€РёРј РєСѓР±РёРєРѕРј, СЃС‚Р°РєР°РЅС‹ РґР»СЏ Р±СЂРѕСЃРєР° РєРѕСЃС‚РµР№, РёРіСЂР° СЃ РєРѕРјРїСЊСЋС‚РµСЂРѕРј РёР»Рё РІРґРІРѕС‘Рј."
+    />
+    <title>Р”Р»РёРЅРЅС‹Рµ РЅР°СЂРґС‹ вЂ” РєРѕР¶Р°РЅР°СЏ РґРѕСЃРєР°</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="./public/icon.svg" />
+    <link rel="stylesheet" href="./legacy.css" />
+  </head>
+  <body>
+    <div id="symbols" aria-hidden="true"></div>
+
+    <div class="app">
+      <header class="hud" id="hud">
+        <div class="hud__brand">
+          <svg class="hud__logo" viewBox="0 0 100 100" aria-hidden="true"><use href="#bmw-classic" /></svg>
+          <div class="hud__titles">
+            <span class="hud__title">Р”Р»РёРЅРЅС‹Рµ РЅР°СЂРґС‹</span>
+            <span class="hud__subtitle">РєРѕР¶Р°РЅР°СЏ РґРѕСЃРєР° В· <b>BMW</b></span>
+          </div>
+        </div>
+
+        <div class="hud__mode" role="group" aria-label="Р РµР¶РёРј РёРіСЂС‹">
+          <button type="button" class="seg is-active" id="modeAi" aria-pressed="true">РЎ РєРѕРјРїСЊСЋС‚РµСЂРѕРј</button>
+          <button type="button" class="seg" id="modeHotseat" aria-pressed="false">Р’РґРІРѕС‘Рј</button>
+        </div>
+
+        <div class="hud__actions">
+          <button type="button" class="btn" id="btnSound" aria-pressed="true" title="Р’РєР»СЋС‡РёС‚СЊ РёР»Рё РІС‹РєР»СЋС‡РёС‚СЊ Р·РІСѓРє">
+            <span class="btn__ico" id="soundIco">в™Є</span><span class="btn__label" id="soundLabel">Р—РІСѓРє РІРєР»</span>
+          </button>
+          <button type="button" class="btn" id="btnRules" title="РџСЂР°РІРёР»Р° РёРіСЂС‹">
+            <span class="btn__ico">?</span><span class="btn__label">РџСЂР°РІРёР»Р°</span>
+          </button>
+          <button type="button" class="btn btn--accent" id="btnNew" title="РќР°С‡Р°С‚СЊ РЅРѕРІСѓСЋ РїР°СЂС‚РёСЋ">
+            <span class="btn__ico">вџі</span><span class="btn__label">РќРѕРІР°СЏ РёРіСЂР°</span>
+          </button>
+        </div>
+      </header>
+
+      <main id="viewport">
+        <div id="stageWrap">
+          <div id="stage" class="stage" aria-label="РРіСЂРѕРІРѕРµ РїРѕР»Рµ РґР»СЏ РґР»РёРЅРЅС‹С… РЅР°СЂРґ">
+            <div id="board" class="board">
+              <div id="boardArt" class="board__art"></div>
+              <div id="cubbyLayer" class="board__cubbies"></div>
+              <div id="hitzones" class="layer layer--hitzones"></div>
+              <div id="checkers" class="layer layer--checkers" aria-hidden="true"></div>
+              <div id="offCheckers" class="layer layer--checkers" aria-hidden="true"></div>
+              <div id="markers" class="layer layer--markers" aria-hidden="true"></div>
+              <button type="button" id="offZone" class="off-zone" hidden aria-label="Р’С‹РІРµСЃС‚Рё С€Р°С€РєСѓ"></button>
+              <div id="diceLayer" class="layer layer--dice" aria-hidden="true"></div>
+              <button type="button" id="bigDie" class="die-big" aria-label="Р‘РѕР»СЊС€РѕР№ РєСѓР±РёРє вЂ” СЂР°Р·С‹РіСЂР°С‚СЊ Р¶СЂРµР±РёР№">
+                <span class="die-big__num" id="bigDieNum">3</span>
+              </button>
+              <button type="button" id="cupSteel" class="cup cup--steel" aria-label="РЎС‚Р°РєР°РЅ СЃС‚Р°Р»СЊРЅС‹С…"></button>
+              <button type="button" id="cupOrange" class="cup cup--orange" aria-label="РЎС‚Р°РєР°РЅ РѕСЂР°РЅР¶РµРІС‹С…"></button>
+              <div id="flyingLayer" class="layer layer--flying" aria-hidden="true"></div>
+            </div>
+
+            <!-- РЎС‚Р°С‚СѓСЃРЅР°СЏ РїР°РЅРµР»СЊ РІ Р»РµРІРѕРј Р»РѕС‚РєРµ (РїРѕР·РёС†РёРѕРЅРёСЂСѓРµС‚СЃСЏ РІ РєРѕРѕСЂРґРёРЅР°С‚Р°С… СЃС†РµРЅС‹) -->
+            <section class="tray-status" id="trayStatus" aria-live="polite">
+              <div class="tray-status__kicker" id="turnLabel">Р–Р Р•Р‘РР™</div>
+              <div class="tray-status__player" id="turnName">РћСЂР°РЅР¶РµРІС‹Рµ</div>
+              <div class="tray-status__dice" id="miniDice"></div>
+              <div class="tray-status__hint" id="hint">РќР°Р¶РјРёС‚Рµ РЅР° Р±РѕР»СЊС€РѕР№ РєСѓР±РёРє</div>
+            </section>
+
+            <div class="tray-script" aria-hidden="true">
+              <span class="tray-script__line"></span>
+              <span class="tray-script__word">Backgammon</span>
+              <span class="tray-script__line"></span>
+            </div>
+
+            <div class="tray-off" aria-hidden="true">
+              <span class="tray-off__label">Р’С‹РІРµРґРµРЅРѕ</span>
+              <span class="tray-off__count" id="offOrangeCount">0 / 15</span>
+            </div>
+
+            <div class="steel-off" aria-hidden="true">
+              <span class="steel-off__label">РЎС‚Р°Р»СЊРЅС‹Рµ</span>
+              <span class="steel-off__count" id="offSteelCount">0 / 15</span>
+            </div>
+
+            <div class="tray-checkers" id="trayCheckers" aria-hidden="true"></div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- РњРѕРґР°Р»СЊРЅС‹Рµ РѕРєРЅР° РІРЅРµ РјР°СЃС€С‚Р°Р±РёСЂСѓРµРјРѕР№ СЃС†РµРЅС‹, С‡С‚РѕР±С‹ С‚РµРєСЃС‚ РѕСЃС‚Р°РІР°Р»СЃСЏ С‡РёС‚Р°РµРјС‹Рј -->
+    <div class="modal" id="rulesModal" hidden role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
+      <div class="modal__card">
+        <div class="modal__head">
+          <svg class="modal__logo" viewBox="0 0 100 100" aria-hidden="true"><use href="#bmw-classic" /></svg>
+          <h2 id="rulesTitle">РџСЂР°РІРёР»Р° РґР»РёРЅРЅС‹С… РЅР°СЂРґ</h2>
+        </div>
+        <div class="modal__body">
+          <ol class="rules">
+            <li><b>Р¦РµР»СЊ.</b> Р’С‹РІРµСЃС‚Рё РІСЃРµ 15 С€Р°С€РµРє Р·Р° Р±РѕСЂС‚ СЂР°РЅСЊС€Рµ СЃРѕРїРµСЂРЅРёРєР°. РЁР°С€РєРё РёРґСѓС‚ РїСЂРѕС‚РёРІ С‡Р°СЃРѕРІРѕР№ СЃС‚СЂРµР»РєРё С‡РµСЂРµР· РІСЃРµ 24 РїСѓРЅРєС‚Р°.</li>
+            <li><b>Р–СЂРµР±РёР№.</b> РРіСЂРѕРєРё РїРѕ РѕС‡РµСЂРµРґРё Р±СЂРѕСЃР°СЋС‚ РѕРґРёРЅ Р±РѕР»СЊС€РѕР№ РєСѓР±РёРє. РЈ РєРѕРіРѕ РІС‹РїР°Р»Рѕ Р±РѕР»СЊС€Рµ вЂ” С‚РѕС‚ С…РѕРґРёС‚ РїРµСЂРІС‹Рј; РїСЂРё СЂР°РІРµРЅСЃС‚РІРµ Р¶СЂРµР±РёР№ СЂР°Р·С‹РіСЂС‹РІР°РµС‚СЃСЏ Р·Р°РЅРѕРІРѕ.</li>
+            <li><b>Р‘СЂРѕСЃРѕРє.</b> РџРµСЂРµРґ РєР°Р¶РґС‹Рј Р±СЂРѕСЃРєРѕРј Р°РєС‚РёРІРЅС‹Р№ РёРіСЂРѕРє С‚СЂСЏСЃС‘С‚ СЃРІРѕР№ СЃС‚Р°РєР°РЅ (СЃРїСЂР°РІР° РЅР° Р»РѕС‚РєРµ), Р·Р°С‚РµРј РєРѕСЃС‚Рё РІС‹Р»РµС‚Р°СЋС‚ РЅР° РґРѕСЃРєСѓ. Р”СѓР±Р»СЊ РёРіСЂР°РµС‚СЃСЏ С‡РµС‚С‹СЂРµ СЂР°Р·Р°.</li>
+            <li><b>Р“РѕР»РѕРІР°.</b> Р—Р° С…РѕРґ СЃ РіРѕР»РѕРІС‹ РјРѕР¶РЅРѕ СЃРЅСЏС‚СЊ С‚РѕР»СЊРєРѕ РѕРґРЅСѓ С€Р°С€РєСѓ. РСЃРєР»СЋС‡РµРЅРёРµ вЂ” РїРµСЂРІС‹Р№ Р±СЂРѕСЃРѕРє РёРіСЂРѕРєР° РІ РїР°СЂС‚РёРё: РґСѓР±Р»СЊ 3-3, 4-4 РёР»Рё 6-6 РїРѕР·РІРѕР»СЏРµС‚ СЃРЅСЏС‚СЊ РґРІРµ С€Р°С€РєРё.</li>
+            <li><b>Р”РІРёР¶РµРЅРёРµ.</b> РЁР°С€РєР° РёРґС‘С‚ РІРїРµСЂС‘Рґ РїРѕ СЃРІРѕР±РѕРґРЅС‹Рј РїСѓРЅРєС‚Р°Рј. РџСѓРЅРєС‚, Р·Р°РЅСЏС‚С‹Р№ С…РѕС‚СЏ Р±С‹ РѕРґРЅРѕР№ С€Р°С€РєРѕР№ СЃРѕРїРµСЂРЅРёРєР°, РїРѕР»РЅРѕСЃС‚СЊСЋ Р·Р°РєСЂС‹С‚ вЂ” Р±РёС‚СЊ Рё СЃС‚Р°РІРёС‚СЊ РЅР° РЅРµРіРѕ РЅРµР»СЊР·СЏ. РќР° СЃРІРѕРёС… С€Р°С€РєР°С… РјРѕР¶РЅРѕ СЃС‚СЂРѕРёС‚СЊ Р±Р°С€РЅРё.</li>
+            <li><b>РџРѕР»РЅС‹Р№ С…РѕРґ.</b> РќСѓР¶РЅРѕ РёСЃРїРѕР»СЊР·РѕРІР°С‚СЊ РѕР±Рµ РєРѕСЃС‚Рё (РґСѓР±Р»СЊ вЂ” РІСЃРµ С‡РµС‚С‹СЂРµ С…РѕРґР°). Р•СЃР»Рё СЌС‚Рѕ РЅРµРІРѕР·РјРѕР¶РЅРѕ вЂ” РёРіСЂР°РµС‚СЃСЏ РѕРґРЅР° РєРѕСЃС‚СЊ, РѕР±СЏР·Р°С‚РµР»СЊРЅРѕ СЃС‚Р°СЂС€Р°СЏ. Р•СЃР»Рё РЅРµР»СЊР·СЏ СЃС‹РіСЂР°С‚СЊ Рё РµС‘ вЂ” С…РѕРґ РїСЂРѕРїСѓСЃРєР°РµС‚СЃСЏ.</li>
+            <li><b>Р”РѕРј Рё РІС‹Р±СЂРѕСЃ.</b> РљРѕРіРґР° РІСЃРµ 15 С€Р°С€РµРє РІ РґРѕРјРµ (РїРѕСЃР»РµРґРЅРёРµ 6 РїСѓРЅРєС‚РѕРІ), РёС… РјРѕР¶РЅРѕ РІС‹РІРѕРґРёС‚СЊ: РєРѕСЃС‚СЊ СЂР°РІРЅР° РЅРѕРјРµСЂСѓ РїСѓРЅРєС‚Р° РёР»Рё Р±РѕР»СЊС€Рµ РЅРµРіРѕ, РµСЃР»Рё РЅР° СЃС‚Р°СЂС€РёС… РїСѓРЅРєС‚Р°С… РґРѕРјР° С€Р°С€РµРє РЅРµС‚. Р’С‹Р±СЂРѕСЃ РїРѕ РІРѕР·РјРѕР¶РЅРѕСЃС‚Рё РѕР±СЏР·Р°С‚РµР»РµРЅ.</li>
+            <li><b>Р—Р°РїСЂРµС‚ Р±Р»РѕРєР°.</b> РќРµР»СЊР·СЏ РїРѕСЃС‚СЂРѕРёС‚СЊ С€РµСЃС‚СЊ Р·Р°РЅСЏС‚С‹С… РїСѓРЅРєС‚РѕРІ РїРѕРґСЂСЏРґ, РµСЃР»Рё РЅРё РѕРґРЅР° С€Р°С€РєР° СЃРѕРїРµСЂРЅРёРєР° РµС‰С‘ РЅРµ РїСЂРѕС€Р»Р° СЌС‚РѕС‚ Р·Р°Р±РѕСЂ.</li>
+            <li><b>РњР°СЂСЃ.</b> Р•СЃР»Рё РїСЂРѕРёРіСЂР°РІС€РёР№ РЅРµ СѓСЃРїРµР» РІС‹РІРµСЃС‚Рё РЅРё РѕРґРЅРѕР№ С€Р°С€РєРё, РѕРЅ РїСЂРѕРёРіСЂС‹РІР°РµС‚ В«РјР°СЂСЃВ» вЂ” РїР°СЂС‚РёСЏ СЃС‡РёС‚Р°РµС‚СЃСЏ РґРІРѕР№РЅРѕР№.</li>
+          </ol>
+        </div>
+        <div class="modal__foot">
+          <button type="button" class="btn btn--accent btn--big" id="btnRulesClose">РџРѕРЅСЏС‚РЅРѕ, РёРіСЂР°РµРј</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal" id="winModal" hidden role="dialog" aria-modal="true" aria-labelledby="winTitle">
+      <div class="modal__card modal__card--win">
+        <svg class="win__logo" viewBox="0 0 100 100" aria-hidden="true"><use href="#bmw-classic" /></svg>
+        <div class="win__kicker" id="winKicker">РџР°СЂС‚РёСЏ Р·Р°РІРµСЂС€РµРЅР°</div>
+        <h2 class="win__title" id="winTitle">РџРѕР±РµРґР°!</h2>
+        <p class="win__text" id="winText"></p>
+        <div class="win__score" id="winScore"></div>
+        <div class="modal__foot">
+          <button type="button" class="btn btn--accent btn--big" id="btnAgain">Р•С‰С‘ РїР°СЂС‚РёСЏ</button>
+          <button type="button" class="btn btn--big" id="btnWinClose">РџРѕСЃРјРѕС‚СЂРµС‚СЊ РґРѕСЃРєСѓ</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <div class="rotate-hint" id="rotateHint">
+      <span>РџРѕРІРµСЂРЅРёС‚Рµ СѓСЃС‚СЂРѕР№СЃС‚РІРѕ РіРѕСЂРёР·РѕРЅС‚Р°Р»СЊРЅРѕ вЂ” РґРѕСЃРєР° СЂР°СЃРєСЂРѕРµС‚СЃСЏ РІРѕ РІСЃСЋ С€РёСЂРёРЅСѓ</span>
+      <button type="button" id="btnRotateClose" aria-label="РЎРєСЂС‹С‚СЊ РїРѕРґСЃРєР°Р·РєСѓ">Г—</button>
+    </div>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
+

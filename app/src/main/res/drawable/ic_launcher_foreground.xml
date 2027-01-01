@@ -1,13 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Передний план адаптивной иконки: клинья доски и две шашки в безопасной зоне 72dp. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path android:fillColor="#B08D6A" android:pathData="M0,0h108v108h-108z"/>
-    <path android:fillColor="#E8E1D0" android:pathData="M10,20 L34,20 L22,54 Z"/>
-    <path android:fillColor="#5C5C5C" android:pathData="M34,20 L58,20 L46,54 Z"/>
-    <path android:fillColor="#E8E1D0" android:pathData="M58,20 L82,20 L70,54 Z"/>
-    <path android:fillColor="#E0562A" android:pathData="M44,72 m-14,0 a14,14 0 1,0 28,0 a14,14 0 1,0 -28,0"/>
-    <path android:fillColor="#B8B8B8" android:pathData="M70,82 m-10,0 a10,10 0 1,0 20,0 a10,10 0 1,0 -20,0"/>
+
+    <!-- клинья -->
+    <path android:fillColor="#EFE6D2" android:pathData="M29,28 L43,28 L36,52 Z" />
+    <path android:fillColor="#6B4226" android:pathData="M43,28 L57,28 L50,52 Z" />
+    <path android:fillColor="#EFE6D2" android:pathData="M57,28 L71,28 L64,52 Z" />
+
+    <!-- тени шашек -->
+    <path android:fillColor="#33000000" android:pathData="M41,70 m-11,0 a11,11 0 1,0 22,0 a11,11 0 1,0 -22,0" />
+    <path android:fillColor="#33000000" android:pathData="M65,75 m-8.5,0 a8.5,8.5 0 1,0 17,0 a8.5,8.5 0 1,0 -17,0" />
+
+    <!-- оранжевая шашка с эмблемой -->
+    <path android:fillColor="#E8752A" android:pathData="M41,68 m-11,0 a11,11 0 1,0 22,0 a11,11 0 1,0 -22,0" />
+    <path android:fillColor="#FFD9A8" android:pathData="M41,68 m-8,0 a8,8 0 1,0 16,0 a8,8 0 1,0 -16,0" />
+    <path android:fillColor="#1B2A3A" android:pathData="M41,68 m-6,0 a6,6 0 1,0 12,0 a6,6 0 1,0 -12,0" />
+    <path android:fillColor="#FFFFFF" android:pathData="M41,68 L41,62 A6,6 0 0,1 47,68 Z" />
+    <path android:fillColor="#5AA9F0" android:pathData="M41,68 L47,68 A6,6 0 0,1 41,74 Z" />
+
+    <!-- стальная шашка с эмблемой -->
+    <path android:fillColor="#C9D0D6" android:pathData="M65,73 m-8.5,0 a8.5,8.5 0 1,0 17,0 a8.5,8.5 0 1,0 -17,0" />
+    <path android:fillColor="#6E7B87" android:pathData="M65,73 m-6,0 a6,6 0 1,0 12,0 a6,6 0 1,0 -12,0" />
+    <path android:fillColor="#E9EEF2" android:pathData="M65,73 L65,67 A6,6 0 0,1 71,73 Z" />
+    <path android:fillColor="#4A7FB5" android:pathData="M65,73 L71,73 A6,6 0 0,1 65,79 Z" />
 </vector>

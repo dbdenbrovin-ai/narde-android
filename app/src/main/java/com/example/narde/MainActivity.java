@@ -24,9 +24,9 @@ import androidx.webkit.WebViewAssetLoader;
 /**
  * Нативная оболочка вокруг PWA.
  *
- * Сама игра (index.html, styles.css, src/*, public/*) лежит в assets/web и
- * открывается с локального https-домена appassets.androidplatform.net — так
- * работают ES-модули, localStorage, Web Audio и ResizeObserver без интернета.
+ * Сама игра (index.html, styles.css, src/*, vendor/*, assets/*, public/*) лежит
+ * в assets/web и открывается с локального https-домена appassets.androidplatform.net —
+ * так работают ES-модули, WebGL, localStorage и Web Audio без интернета.
  * assets/web собирается из корня репозитория на шаге CI перед сборкой APK.
  */
 public class MainActivity extends Activity {
@@ -56,12 +56,16 @@ public class MainActivity extends Activity {
         webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
         webView.setVerticalScrollBarEnabled(false);
         webView.setHorizontalScrollBarEnabled(false);
+        // WebGL-сцена Three.js: аппаратный слой и отрисовка без лишних перерисовок.
+        webView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
 
         WebSettings s = webView.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         s.setDatabaseEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false);
+        s.setJavaScriptCanOpenWindowsAutomatically(false);
+        s.setSupportMultipleWindows(false);
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
         s.setSupportZoom(false);
@@ -70,11 +74,22 @@ public class MainActivity extends Activity {
         s.setTextZoom(100);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
 
-        // Флаг для веб-части: внутри приложения service worker не нужен.
+        // Мост для веб-части: признак нативного приложения и штатный выход из игры.
         webView.addJavascriptInterface(new Object() {
             @JavascriptInterface
             public boolean isNativeApp() {
                 return true;
+            }
+
+            @JavascriptInterface
+            public void exitApp() {
+                runOnUiThread(() -> {
+                    if (webView != null) {
+                        webView.stopLoading();
+                        webView.loadUrl("about:blank");
+                    }
+                    finishAndRemoveTask();
+                });
             }
         }, "NardeAndroid");
 
